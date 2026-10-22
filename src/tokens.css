@@ -1,0 +1,49 @@
+/* Design tokens. Profile A = Standard (defaults). Profile B overrides below. */
+:root {
+  --scale: 1;
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --fs-small: 13px;
+  --fs-body: 16px;
+  --fs-h2: 18px;
+  --fs-h1: 22px;
+  --lh: 1.4;
+  --tap: 44px;
+  --gap: 8px;
+  --pad: 16px;
+  --radius: 12px;
+  --icon: 22px;
+
+  --bg: #ffffff;
+  --fg: #1a1a1a;       /* 17.4:1 on bg */
+  --muted: #5f6368;    /* 6.3:1 */
+  --surface: #f2f3f5;
+  --border: #dfe1e5;
+  --accent: #0a7c4a;   /* 5.3:1 with white text */
+  --accent-fg: #ffffff;
+  --accent-soft: #e5f3ec;
+  --danger: #c62828;   /* 5.6:1 */
+  --map-land: #e9efe6;
+  --map-road: #ffffff;
+  --map-water: #b9d8ea;
+}
+
+[data-profile='B'] {
+  --fs-small: calc(18px * var(--scale));
+  --fs-body: calc(21px * var(--scale));
+  --fs-h2: calc(24px * var(--scale));
+  --fs-h1: calc(28px * var(--scale));
+  --lh: 1.55;
+  --tap: 60px;
+  --gap: 16px;
+  --pad: 20px;
+  --radius: 14px;
+  --icon: 28px;
+
+  --fg: #000000;       /* 21:1 */
+  --muted: #333333;    /* 12.6:1 */
+  --surface: #f0f0f0;
+  --border: #595959;
+  --accent: #005230;   /* ~9.7:1 with white text */
+  --accent-soft: #d9efe3;
+  --danger: #a00000;   /* ~9.6:1 */
+}
