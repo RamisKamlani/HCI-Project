@@ -32,7 +32,7 @@ describe('tap classification + summary', () => {
     expect(ev.find(e => e.eventType === 'screen_exit' && e.screenId === 'where')?.detail).toBe('dwellMs=7000')
     expect(L.summarize(ev)).toEqual([{
       participantId: 'P01', profile: 'B', taskSet: 1, taskId: 'T1', attempt: 1, completed: 'yes', durationMs: 10000,
-      taps: 4, misTaps: 1, repeatedTaps: 1, backs: 1, errors: 1, undos: 0, switchRecommended: 'no',
+      taps: 4, misTaps: 1, repeatedTaps: 1, backs: 1, errors: 1, undos: 0, switchRecommended: 'no', seq: '',
     }])
 
     // nothing is logged between tasks
@@ -83,5 +83,25 @@ describe('adaptation (logging only)', () => {
     expect(shouldRecommendB(high)).toBe(true)
     // earlier task's errors don't leak into a new task
     expect(errorRate([...high, ev('task_start'), ...visit([]), ...visit([]), ...visit([])])).toBe(0)
+  })
+})
+
+describe('questionnaires + demographics', () => {
+  it('scores SUS on the standard 0–100 scale', () => {
+    expect(L.susScore(Array(10).fill(3))).toBe(50)
+    expect(L.susScore([5, 1, 5, 1, 5, 1, 5, 1, 5, 1])).toBe(100)
+    expect(L.susScore([1, 5, 1, 5, 1, 5, 1, 5, 1, 5])).toBe(0)
+  })
+
+  it('attaches the SEQ answer to the task that just ended and joins demographics', () => {
+    L.clearAll()
+    L.updateSession({ participantId: 'P05', profile: 'A', taskSet: 2 })
+    L.saveParticipant('P05', { ...L.EMPTY_PARTICIPANT, age: '67', gender: 'Female' })
+    L.startTask('T1'); L.endTask('task_failed'); L.logSeq(2)
+    L.startTask('T2'); L.endTask('task_complete'); L.logSeq(6)
+    L.saveSus(Array(10).fill(3))
+    const tasks = L.tasksTable()
+    expect(tasks.map(r => [r.taskId, r.completed, r.seq, r.age, r.gender])).toEqual([['T1', 'no', 2, '67', 'Female'], ['T2', 'yes', 6, '67', 'Female']])
+    expect(L.susTable()[0]).toMatchObject({ participantId: 'P05', profile: 'A', score: 50, age: '67' })
   })
 })

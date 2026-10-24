@@ -207,3 +207,17 @@ ul { list-style: none; }
 .rp .rp-start { min-height: 60px; font-size: 20px; background: #111; color: #fff; border: 0; border-radius: 12px; }
 .rp .rp-link { border: 0; background: none; color: #555; text-decoration: underline; font-weight: 400; }
 .rp-export { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+
+/* Questionnaires (SEQ / SUS) and demographics: fixed large sizes, same in both profiles */
+.rp-scale { display: grid; gap: 10px; }
+.rp-scale.seven { grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.rp-scale.five { grid-template-columns: 1fr; }
+.rp .rp-scale button { min-height: 60px; font-size: 20px; font-weight: 700; padding: 0; background: #fff; border: 2px solid #111; border-radius: 12px; }
+.rp .rp-scale.five button { font-size: 19px; }
+.rp .rp-scale button:active { background: #111; color: #fff; }
+.rp-anchors { display: flex; justify-content: space-between; font-size: 16px; color: #333; margin-top: -12px; }
+.rp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.rp-grid label { font-weight: 600; font-size: 14px; }
+.rp .rp-grid input, .rp .rp-grid select { display: block; width: 100%; height: 40px; border: 1px solid #999; border-radius: 8px; padding: 0 8px; font-size: 15px; font-weight: 400; background: #fff; margin-top: 2px; }
+.rp-grid .rp-wide { grid-column: 1 / -1; }
+.rp .rp-sus { margin-top: 10px; width: 100%; }

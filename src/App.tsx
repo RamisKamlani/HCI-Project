@@ -4,12 +4,12 @@ import Home from './screens/Home'
 import { LocationList, Privacy, Where } from './screens/Locations'
 import { RideType, Confirm, RideAndConfirm } from './screens/Ride'
 import { Driver, Complete } from './screens/Driver'
-import { ResearcherPanel, TaskDone, TaskIntro } from './Researcher'
-import { endTask, enterScreen, exportFiles, getSession, log, pointerStarted, recordTap, startTask, updateSession, type Session } from './logger'
+import { ResearcherPanel, SusForm, TaskDone, TaskIntro } from './Researcher'
+import { endTask, enterScreen, exportFiles, getSession, log, logSeq, pointerStarted, recordTap, saveSus, startTask, updateSession, type Session } from './logger'
 import { TASK_SETS, type TaskId } from './tasks'
 import { checkAdaptation } from './adaptation'
 
-type Overlay = { kind: 'none' } | { kind: 'panel' } | { kind: 'intro'; id: TaskId } | { kind: 'done' }
+type Overlay = { kind: 'none' } | { kind: 'panel' } | { kind: 'intro'; id: TaskId } | { kind: 'done' } | { kind: 'sus' }
 
 export default function App() {
   const [session, setSession] = useState(getSession)
@@ -153,13 +153,14 @@ export default function App() {
             session={session}
             onPatch={p => { patchSession(p); if (p.profile && p.profile !== profile) resetApp() }}
             onStart={id => setOverlay({ kind: 'intro', id })}
-            onFail={() => { endTask('task_failed'); syncSession(); resetApp() }}
+            onFail={() => { endTask('task_failed'); syncSession(); resetApp(); setOverlay({ kind: 'done' }) }}
             onSimulateArrival={() => {
               if (ride.status !== 'booked') return alert('No booked ride to complete.')
               setRideState(r => ({ ...r, status: 'complete' })); setStack(['complete']); setOverlay({ kind: 'none' })
             }}
             onCleared={() => { syncSession(); resetApp() }}
             onExport={exportFiles}
+            onSus={() => setOverlay({ kind: 'sus' })}
             onClose={() => setOverlay({ kind: 'none' })}
           />
         )}
@@ -169,7 +170,10 @@ export default function App() {
             onStart={() => { resetApp(); startTask(overlay.id); syncSession(); setOverlay({ kind: 'none' }) }}
             onCancel={openPanel} />
         )}
-        {overlay.kind === 'done' && <TaskDone onContinue={openPanel} />}
+        {overlay.kind === 'done' && <TaskDone onSeq={logSeq} onContinue={openPanel} />}
+        {overlay.kind === 'sus' && (
+          <SusForm profile={profile} onDone={a => { saveSus(a); openPanel() }} onCancel={openPanel} />
+        )}
       </div>
     </AppCtx.Provider>
   )
