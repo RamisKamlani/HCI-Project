@@ -2,3 +2,4 @@ node_modules
 dist
 dev-dist
 .playwright-mcp
+.cdp-out

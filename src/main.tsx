@@ -1,4 +1,7 @@
 import { createRoot } from 'react-dom/client'
+// Urdu Nastaliq, bundled (offline). Only the Arabic-script subset, so English keeps the system font.
+import '@fontsource/noto-nastaliq-urdu/arabic-400.css'
+import '@fontsource/noto-nastaliq-urdu/arabic-700.css'
 import './tokens.css'
 import './app.css'
 import App from './App'

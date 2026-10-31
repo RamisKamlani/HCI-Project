@@ -8,6 +8,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      workbox: { globPatterns: ['**/*.{js,css,html,png,svg,woff2}'] }, // fonts too, so Urdu works offline
       includeAssets: ['icon.svg'],
       manifest: {
         name: 'RideKHI (research prototype)',

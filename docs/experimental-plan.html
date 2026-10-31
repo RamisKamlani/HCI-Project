@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Experimental Plan – Adaptive UI Strategies for Older Adults</title>
+<!-- Regenerate the PDF (PowerShell, from the project folder):
+& "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe" --headless --disable-gpu --no-pdf-header-footer --print-to-pdf="$PWD\docs\experimental-plan.pdf" "$PWD\docs\experimental-plan.html"
+-->
+<style>
+  @page { size: A4; margin: 22mm 20mm 20mm 20mm;
+    @bottom-center { content: counter(page); font: 9pt Cambria, Georgia, serif; color: #555; } }
+  @page :first { @bottom-center { content: none; } }
+  * { box-sizing: border-box; }
+  body { font-family: Cambria, Georgia, 'Times New Roman', serif; font-size: 10.5pt; line-height: 1.45; color: #111; margin: 0; }
+  h1, h2, h3 { font-family: Calibri, 'Segoe UI', Arial, sans-serif; color: #0b3d2c; line-height: 1.2; }
+  h2 { font-size: 14pt; margin: 20pt 0 6pt; padding-bottom: 3pt; border-bottom: 1.2pt solid #0b3d2c; break-after: avoid; }
+  h3 { font-size: 11.5pt; margin: 12pt 0 4pt; break-after: avoid; }
+  p { margin: 0 0 6pt; text-align: justify; hyphens: auto; }
+  ul, ol { margin: 0 0 6pt; padding-left: 16pt; }
+  li { margin-bottom: 2pt; }
+  table { width: 100%; border-collapse: collapse; margin: 6pt 0 10pt; font-size: 9.5pt; break-inside: avoid; }
+  caption { caption-side: top; text-align: left; font-family: Calibri, 'Segoe UI', sans-serif; font-weight: 700; font-size: 9.5pt; margin-bottom: 3pt; color: #333; }
+  th, td { text-align: left; vertical-align: top; padding: 3.5pt 6pt; }
+  thead th { border-top: 1.2pt solid #111; border-bottom: .7pt solid #111; font-family: Calibri, 'Segoe UI', sans-serif; }
+  tbody tr:last-child td { border-bottom: 1.2pt solid #111; }
+  tbody tr:nth-child(even) td { background: #f4f7f5; }
+  .note { border-left: 3pt solid #0b3d2c; background: #f4f7f5; padding: 6pt 9pt; margin: 6pt 0 10pt; font-size: 10pt; break-inside: avoid; }
+  .note p:last-child, .note ul:last-child { margin-bottom: 0; }
+
+  /* Title page */
+  .title-page { height: 250mm; display: flex; flex-direction: column; justify-content: center; break-after: page; }
+  .title-page .kicker { font-family: Calibri, 'Segoe UI', sans-serif; letter-spacing: 1.5pt; text-transform: uppercase; color: #0b3d2c; font-size: 10pt; font-weight: 700; }
+  .title-page h1 { font-size: 26pt; margin: 8pt 0 10pt; }
+  .title-page .sub { font-size: 13pt; color: #333; margin-bottom: 28pt; }
+  .title-page dl { display: grid; grid-template-columns: 34mm 1fr; gap: 4pt 10pt; font-size: 10.5pt; margin: 0; }
+  .title-page dt { font-family: Calibri, 'Segoe UI', sans-serif; font-weight: 700; color: #444; }
+  .title-page dd { margin: 0; }
+  .title-page dd span { display: block; }
+  .abstract { margin-top: 26pt; padding-top: 10pt; border-top: .7pt solid #999; }
+  .abstract h2 { font-size: 11.5pt; margin: 0 0 4pt; padding: 0; border: 0; }
+
+  /* Procedure flow */
+  .flow { display: flex; gap: 4pt; margin: 8pt 0 4pt; font-family: Calibri, 'Segoe UI', sans-serif; font-size: 8.5pt; break-inside: avoid; }
+  .flow div { flex: 1 1 0; border: .8pt solid #0b3d2c; border-radius: 3pt; padding: 4pt 3pt; text-align: center; }
+  .flow div.block { background: #e3efe8; font-weight: 700; flex-grow: 1.5; }
+  .abstract ul { margin-bottom: 6pt; }
+  .flow small { display: block; color: #555; font-weight: 400; margin-top: 1pt; }
+  .figcap { font-size: 9pt; color: #444; text-align: center; margin-bottom: 10pt; }
+
+  .refs li { margin-bottom: 4pt; font-size: 9.5pt; }
+  .page-break { break-before: page; }
+</style>
+</head>
+<body>
+
+<section class="title-page">
+  <div class="kicker">Human–Computer Interaction · Experimental Plan (revised)</div>
+  <h1>Experimental Plan</h1>
+  <div class="sub">An Adaptive Ride-Hailing Interface for Different Categories of Older Adults: Effects on Performance and Cognitive Load</div>
+  <dl>
+    <dt>Prototype</dt><dd>RideKHI – a simulated Karachi ride-hailing app (English / Urdu)</dd>
+    <dt>Live app</dt><dd>https://ride-khi.vercel.app/</dd>
+    <dt>Team</dt><dd><span>Ramis Kamlani (29071)</span><span>Agha Mohsin Hussain (29070)</span><span>Ammar Danish Shaikh (28304)</span></dd>
+    <dt>Instructor</dt><dd>Ms. Afshan Ejaz</dd>
+    <dt>Institution</dt><dd>Institute of Business Administration (IBA), Karachi</dd>
+    <dt>Date</dt><dd>November 2026</dd>
+  </dl>
+  <div class="abstract">
+    <h2>Summary</h2>
+    <p>Othman, Mohamad Ali and Lee (2026) identify seven adaptive user-interface (AUI) strategies that address three kinds of challenge older adults face: cognitive challenges, reduced precision and dexterity, and privacy concerns. Their paper calls for the strategies to be tested against a conventional design using task completion, errors and cognitive load. We do exactly that.</p>
+    <p>At least eight adults aged 60 or over will each use two versions of our ride-hailing app:</p>
+    <ul>
+      <li>a <em>Standard</em> version that looks like a normal modern app;</li>
+      <li>an <em>Adaptive</em> version that sets itself up for the person's category of older adult (from a five-question screener), keeps adjusting while they use it, and explains every change.</li>
+    </ul>
+    <p>The app records performance, hesitation, errors and every adaptation automatically. Participants rate each task (SEQ), and rate each version for usability (SUS) and cognitive load (NASA-TLX). We compare the versions with averages and one paired test, and report the results for each category of older adult.</p>
+  </div>
+</section>
+
+<h2>1. Background and Aim</h2>
+<p>Older adults increasingly need smartphone services such as ride-hailing, but mainstream apps assume young, confident users. Othman, Mohamad Ali and Lee (2026) analysed 42 studies and grouped adaptive-interface solutions into seven strategies:</p>
+<ol>
+  <li>simplified learning (layered interfaces, fewer interactions, personal suggestions);</li>
+  <li>adaptive customisation and personalisation;</li>
+  <li>usability-based design (content-based navigation, familiar elements);</li>
+  <li>just-in-time support;</li>
+  <li>adaptation to the user's capabilities;</li>
+  <li>assistive technology;</li>
+  <li>perceived trust (privacy and security).</li>
+</ol>
+<p>They link these strategies to three categories of difficulty: <strong>cognitive</strong> (forgetting steps, feeling lost), <strong>precision and dexterity</strong> (imprecise taps), and <strong>privacy concerns</strong>. Their paper ends by asking for a working prototype to be benchmarked against a conventional design on task speed, errors and cognitive load (Othman et al., 2026, Sec. V-D).</p>
+<p><strong>Aim.</strong> To build that prototype for a real everyday task (booking a ride in Karachi) and test whether the adaptive version makes the task easier and less mentally demanding for older adults, and for which kinds of older adults.</p>
+
+<h2>2. Research Questions and Hypotheses</h2>
+<table>
+  <caption>Table 1. Research questions</caption>
+  <thead><tr><th style="width:9%">RQ</th><th>Question</th></tr></thead>
+  <tbody>
+    <tr><td>RQ1</td><td>Compared with the Standard version, does the Adaptive version improve older adults' task performance and reduce their cognitive load?</td></tr>
+    <tr><td>RQ2</td><td>Does the benefit differ between categories of older adults (memory and navigation, hand steadiness, eyesight, privacy, new to apps)?</td></tr>
+    <tr><td>RQ3</td><td>How do older adults respond to the app changing itself? Do they keep or undo the adaptations?</td></tr>
+  </tbody>
+</table>
+<p>With the Adaptive version, compared with the Standard version, participants will:</p>
+<table>
+  <caption>Table 2. Hypotheses</caption>
+  <thead><tr><th style="width:9%">ID</th><th>Hypothesis</th></tr></thead>
+  <tbody>
+    <tr><td>H1</td><td>complete more tasks;</td></tr>
+    <tr><td>H2</td><td>complete tasks faster and hesitate less on each screen;</td></tr>
+    <tr><td>H3</td><td>make fewer mistakes (mis-taps, repeated taps, going back, error messages);</td></tr>
+    <tr><td>H4</td><td>report lower cognitive load (NASA-TLX) and rate the app as easier and more usable (SEQ, SUS);</td></tr>
+    <tr><td>H5</td><td>keep most of the automatic adaptations (accept or leave them rather than undo or decline them).</td></tr>
+  </tbody>
+</table>
+
+<h2>3. The App We Will Test</h2>
+<p>RideKHI works like Careem or Uber but is completely simulated, with no real maps, drivers, payments or accounts. Participants pick places in Karachi (e.g. Dolmen Mall Clifton, Saddar, Jinnah International Airport), choose Bike, Mini or AC Car, book now or for later, share the trip with family, see a pretend driver arrive, and can cancel. It runs offline, and the whole interface is available in <strong>English and Urdu</strong>. The participant chooses the language, and it is the same in both versions.</p>
+<p><strong>Version A – Standard</strong> is a good, realistic modern design: normal text and buttons, icon-only controls, separate screens for each step, all options visible, short error messages and a standard location pop-up. <strong>Version B – Adaptive</strong> has the same features and implements the paper's seven strategies:</p>
+<table>
+  <caption>Table 3. How Version B implements each strategy of Othman et al. (2026)</caption>
+  <thead><tr><th style="width:27%">Paper strategy</th><th>What the participant sees in Version B</th></tr></thead>
+  <tbody>
+    <tr><td>1 Simplified learning</td><td>Three interface layers (Basic / Standard / Everything); a step-by-step mode with one question per screen and a progress bar; "Book again" and frequent-place suggestions; a short first-use tutorial</td></tr>
+    <tr><td>2 Customisation &amp; personalisation</td><td>Starting settings chosen from the participant's category (screener); a "Make the app easier" settings page; a Quick-actions strip next to the fixed menu</td></tr>
+    <tr><td>3 Usability-based design</td><td>Places browsed by category with pictures (Shopping, Airport &amp; trains, Seaside…); plain-language descriptions; familiar icons; Urdu</td></tr>
+    <tr><td>4 Just-in-time support</td><td>A hint appears and highlights the next step if the participant pauses; clear explanations when the same error happens twice; reminders for booked rides</td></tr>
+    <tr><td>5 Adapting to capabilities</td><td>After near-miss taps the buttons grow and "touch help" turns on (a near miss still presses the button); accidental double taps are ignored; larger, high-contrast text for eyesight</td></tr>
+    <tr><td>6 Assistive technology</td><td>"Read aloud" on every screen; voice search for places (English and Urdu); sound and vibration feedback</td></tr>
+    <tr><td>7 Perceived trust</td><td>Location explained before asking; a Privacy &amp; safety page; verified driver, plate check and ride PIN; hidden phone number; share trip with family; every automatic change says <em>why</em> and can be undone</td></tr>
+  </tbody>
+</table>
+
+<h3>3.1 Categories of older adults</h3>
+<p>Before the tasks, a five-question picture screener (Appendix B) places each participant in one or more categories, following the paper's challenge categories. Version B starts from that profile:</p>
+<table>
+  <caption>Table 4. Categories and how Version B starts for each</caption>
+  <thead><tr><th style="width:27%">Category</th><th>Version B starts with…</th></tr></thead>
+  <tbody>
+    <tr><td>Memory &amp; navigation (cognitive)</td><td>Basic layer, step-by-step mode, earlier hints, instructions read aloud</td></tr>
+    <tr><td>Hand steadiness (dexterity)</td><td>Extra-large buttons, touch help, accidental-double-tap filter</td></tr>
+    <tr><td>Eyesight (vision)</td><td>Largest text, high-contrast colours, read-aloud</td></tr>
+    <tr><td>Privacy-concerned</td><td>Privacy explanations everywhere, Privacy &amp; safety on the home screen</td></tr>
+    <tr><td>New to apps</td><td>First-use tutorial, simpler layer, step-by-step mode if never used such apps</td></tr>
+    <tr><td>Experienced (no difficulties)</td><td>Everything shown, minimal adaptation</td></tr>
+  </tbody>
+</table>
+
+<h3>3.2 Adaptations while the app is used</h3>
+<table>
+  <caption>Table 5. Automatic adaptations in Version B (Version A records the same rules but never changes)</caption>
+  <thead><tr><th style="width:30%">When the app notices…</th><th>…it does this (and says why)</th></tr></thead>
+  <tbody>
+    <tr><td>Two near-miss taps within 10 seconds</td><td>Makes buttons bigger and turns on touch help (with Undo)</td></tr>
+    <tr><td>No touch for 12 s (8 s for memory category)</td><td>Shows a tip and highlights the next step</td></tr>
+    <tr><td>Going back twice in a task</td><td>Offers step-by-step mode (Yes / No)</td></tr>
+    <tr><td>The same error twice</td><td>Shows a fuller explanation of what to do</td></tr>
+    <tr><td>Pressing the same button three times quickly</td><td>Explains that pressing again won't help and where to tap</td></tr>
+    <tr><td>Two tasks in a row with almost no mistakes</td><td>Offers more options (Yes / No)</td></tr>
+  </tbody>
+</table>
+<p>Every adaptation can be undone or refused, and the participant can switch automatic help off completely. In Version A the same rules run silently and are only logged, so we can see how often a Standard-version user <em>would</em> have been helped.</p>
+
+<h2>4. Study Design</h2>
+<ul>
+  <li>Every participant uses <strong>both</strong> versions (a within-subjects design), so fewer people are needed.</li>
+  <li>There are two equally difficult <strong>task sets</strong>: the same four tasks with different places.</li>
+  <li>Half start with each version, and task sets are rotated (Table 6).</li>
+</ul>
+<table>
+  <caption>Table 6. Which participant uses which version first</caption>
+  <thead><tr><th>Group</th><th>Participants</th><th>First</th><th>Second</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>P01, P05</td><td>Standard (A) + Task set 1</td><td>Adaptive (B) + Task set 2</td></tr>
+    <tr><td>2</td><td>P02, P06</td><td>Adaptive (B) + Task set 1</td><td>Standard (A) + Task set 2</td></tr>
+    <tr><td>3</td><td>P03, P07</td><td>Standard (A) + Task set 2</td><td>Adaptive (B) + Task set 1</td></tr>
+    <tr><td>4</td><td>P04, P08</td><td>Adaptive (B) + Task set 2</td><td>Standard (A) + Task set 1</td></tr>
+  </tbody>
+</table>
+<p>If we recruit more than eight people, P09 onwards repeat Groups 1–4 in order.</p>
+
+<h2>5. Participants</h2>
+<ul>
+  <li><strong>Number:</strong> at least 8 people. Where possible, include at least one person with each difficulty: memory, hands, eyesight, privacy worries, new to apps.</li>
+  <li><strong>Who:</strong> aged 60 or over; uses a smartphone, even rarely; can read the screen with their usual glasses.</li>
+  <li><strong>Not included:</strong> anyone who has already seen this app.</li>
+  <li><strong>How we find them:</strong> each team member asks about three older relatives or neighbours.</li>
+  <li><strong>Recorded in the app:</strong> age, gender, smartphone and ride-app experience, reading glasses, and the screener categories.</li>
+</ul>
+
+<h2>6. What We Need</h2>
+<ul>
+  <li>One Android phone with the app added to the home screen from <em>ride-khi.vercel.app</em>; auto-lock off; volume on (for read-aloud); internet available for voice search.</li>
+  <li>A quiet place, a printed consent form and this plan's task table.</li>
+  <li>Two team members: a <strong>moderator</strong> and a <strong>note-taker</strong> (one person can do both).</li>
+</ul>
+
+<h2>7. Tasks</h2>
+<table>
+  <caption>Table 7. The four tasks (shown and read aloud in the participant's language; the app detects completion)</caption>
+  <thead><tr><th style="width:15%">Task</th><th style="width:31%">Task set 1</th><th style="width:27%">Task set 2</th><th>Finished when</th></tr></thead>
+  <tbody>
+    <tr><td>T1<br><small>Book a ride</small></td><td>Book a Mini from Home to Dolmen Mall Clifton</td><td>Book a Mini from Home to Lucky One Mall</td><td>The correct ride is booked</td></tr>
+    <tr><td>T2<br><small>Change destination</small></td><td>Book a Bike from Work to Saddar, change the destination to Tariq Road, then confirm</td><td>Book a Bike from Work to Clifton Beach, change to Boat Basin, then confirm</td><td>Booked with the new destination</td></tr>
+    <tr><td>T3<br><small>Cancel</small></td><td>Book an AC Car to the Airport, then cancel once a driver is assigned</td><td>Book an AC Car to Karachi Cantt Station, then cancel once a driver is assigned</td><td>Cancelled after a driver was assigned</td></tr>
+    <tr><td>T4<br><small>Plan &amp; share (complex)</small></td><td>Book an AC Car from Work to Port Grand for tomorrow 9 AM and share the trip with your son Ahmed</td><td>Book a Mini from Home to Frere Hall for tomorrow 9 AM and share the trip with your daughter Sana</td><td>Booked for tomorrow 9 AM and shared with the right person</td></tr>
+  </tbody>
+</table>
+<p>If a participant gives up or is stuck for <strong>5 minutes</strong>, we mark the task as not completed (one button) and move on.</p>
+
+<h2>8. Session Procedure</h2>
+<div class="flow">
+  <div>Consent<small>3 min</small></div>
+  <div>Details + screener<small>4 min</small></div>
+  <div class="block">Version 1<small>practice · 4 tasks · SUS · TLX<br>≈ 18 min</small></div>
+  <div class="block">Version 2<small>practice · 4 tasks · SUS · TLX<br>≈ 18 min</small></div>
+  <div>Preference + 3 questions<small>5 min</small></div>
+</div>
+<p class="figcap">Figure 1. One session takes about 50 minutes (a short break between versions is allowed).</p>
+<ol>
+  <li><strong>Consent (3 min).</strong> Explain that we are testing the app, not them, and that they can stop at any time. They sign the form.</li>
+  <li><strong>Details and screener (4 min).</strong> Enter their code (P01…) and details in the researcher panel. They answer the five screener questions on the phone and choose English or Urdu.</li>
+  <li><strong>Version 1 (about 18 min).</strong>
+    <ul>
+      <li>Select the version and task set from Table 6.</li>
+      <li>One practice ride to Port Grand (not recorded). In Version B, this is also when the tutorial appears for people new to apps.</li>
+      <li>Start T1–T4 one by one. Read each instruction aloud.</li>
+      <li>After every task the app asks one question (SEQ, 1–7).</li>
+      <li>After the four tasks, open the <strong>SUS</strong> (10 questions) and then the <strong>NASA-TLX</strong> (6 questions) in the app.</li>
+    </ul>
+  </li>
+  <li><strong>Version 2 (about 18 min).</strong> Repeat with the other version and task set.</li>
+  <li><strong>Preference and three questions (5 min).</strong> The note-taker writes down the answers:
+    <ol type="a">
+      <li>Which version did you prefer? Why?</li>
+      <li>What did you think when the app changed by itself (bigger buttons, tips)?</li>
+      <li>What would you change to make it easier?</li>
+    </ol>
+  </li>
+  <li><strong>Save the data</strong> from the researcher panel after every participant.</li>
+</ol>
+<div class="note">
+  <p><strong>Rules for the moderator.</strong></p>
+  <ul>
+    <li>Do not help during a task. If asked, say "Please do what you think is right."</li>
+    <li>Do not explain the adaptations; let the app's own messages do it.</li>
+    <li>Stop a task after 5 minutes or if they want to stop.</li>
+  </ul>
+</div>
+
+<h2>9. What We Measure</h2>
+<p>Everything except the final preference questions is recorded <strong>automatically by the app</strong>, and exported as Excel-ready files with one row per task.</p>
+<table>
+  <caption>Table 8. Measures</caption>
+  <thead><tr><th style="width:30%">Measure</th><th style="width:16%">For</th><th>What it means</th></tr></thead>
+  <tbody>
+    <tr><td>Task completed (yes/no)</td><td>RQ1</td><td>Finished the task correctly</td></tr>
+    <tr><td>Time on task</td><td>RQ1</td><td>Seconds from Start to finish</td></tr>
+    <tr><td>Hesitation time</td><td>RQ1 (load)</td><td>Average time from a screen appearing to the first touch on it</td></tr>
+    <tr><td>Mistakes</td><td>RQ1</td><td>Mis-taps (taps that miss buttons), repeated taps, going back, error messages</td></tr>
+    <tr><td>Help and hints</td><td>RQ1 (load)</td><td>How often Help was opened and tips were shown</td></tr>
+    <tr><td>NASA-TLX (0–100)</td><td>RQ1 (load)</td><td>Cognitive load of each version (6 questions)</td></tr>
+    <tr><td>SEQ (1–7) and SUS (0–100)</td><td>RQ1</td><td>Ease of each task; usability of each version</td></tr>
+    <tr><td>Category</td><td>RQ2</td><td>The participant's screener categories (on every data row)</td></tr>
+    <tr><td>Adaptations kept / undone</td><td>RQ3</td><td>Automatic changes accepted or left on vs. undone, declined or switched off</td></tr>
+    <tr><td>Preference and comments</td><td>RQ3</td><td>Written by the note-taker</td></tr>
+  </tbody>
+</table>
+
+<h2>10. How We Will Analyse the Results</h2>
+<ol>
+  <li><strong>Averages (RQ1).</strong> For each version, calculate the percentage of tasks completed and the average time, hesitation, mistakes, TLX, SEQ and SUS. Show them in one table and a bar chart.</li>
+  <li><strong>One paired test (RQ1).</strong> The same people used both versions, so compare each person's A and B results with the <strong>Wilcoxon signed-rank test</strong> (one line in Python's SciPy or an online calculator). Significant if p &lt; 0.05.</li>
+  <li><strong>By category (RQ2).</strong> For each category, show the average difference between B and A (for example, TLX in A minus TLX in B) in a small table. With few people per category this is descriptive only, with no statistical test.</li>
+  <li><strong>Adaptations (RQ3).</strong> Calculate the percentage of adaptations kept vs. undone or declined, list which ones were refused most, and summarise the comments about the app changing by itself.</li>
+  <li><strong>SUS benchmark.</strong> Compare each version's average SUS score with 68, the usual "average usability" score.</li>
+</ol>
+<div class="note"><p><strong>Note.</strong> Version B needs fewer screens by design, so some of its speed advantage is expected. Hesitation time and TLX show whether it was also easier to think through, not only shorter.</p></div>
+
+<h2>11. Trial Run</h2>
+<p>We run the whole session once with one older person to check timing (about 50 minutes), wording in both languages, and that the data downloads correctly. The trial data is then deleted with "Clear all data".</p>
+
+<h2>12. Ethics</h2>
+<ul>
+  <li>Voluntary participation, signed consent, and the right to stop at any time.</li>
+  <li>The app stores only a code (P01) and basic details, never names or phone numbers. All rides and places are fictional and no real location is used.</li>
+  <li>Voice search sends speech to the phone's speech service only while the participant presses "Speak". It is optional.</li>
+  <li>Results are used only for this course project and kept in the team's private storage.</li>
+</ul>
+
+<h2>13. Possible Problems and How We Handle Them</h2>
+<table>
+  <caption>Table 9. Risks</caption>
+  <thead><tr><th style="width:38%">Problem</th><th>What we do</th></tr></thead>
+  <tbody>
+    <tr><td>People get better the second time</td><td>Half start with each version; different places in the second version</td></tr>
+    <tr><td>Few people in each category</td><td>Category results are reported as descriptive observations only</td></tr>
+    <tr><td>Language</td><td>The full app, tasks and questionnaires are in Urdu if the participant prefers. The Urdu SUS and TLX are our own translations, which we note as a limitation.</td></tr>
+    <tr><td>Fatigue (about 50 minutes)</td><td>A short break between versions; they can stop at any time</td></tr>
+    <tr><td>No internet for voice search</td><td>The app explains this and the participant types or picks from the list instead</td></tr>
+  </tbody>
+</table>
+
+<h2>14. Timeline</h2>
+<table>
+  <caption>Table 10. Plan</caption>
+  <thead><tr><th style="width:18%">When</th><th>What</th></tr></thead>
+  <tbody>
+    <tr><td>Week 1</td><td>Trial run; print consent forms; contact participants</td></tr>
+    <tr><td>Weeks 2–3</td><td>Run the sessions (at least 8, about 50 minutes each); download data after each</td></tr>
+    <tr><td>Week 4</td><td>Averages, tests, the category table, adaptation counts, comments</td></tr>
+    <tr><td>Week 5</td><td>Final report and presentation</td></tr>
+  </tbody>
+</table>
+
+<h2 class="page-break">Appendix A. Questionnaires (shown inside the app, English or Urdu)</h2>
+<h3>A.1 After every task – Single Ease Question (SEQ)</h3>
+<p>"Overall, how easy or difficult was this task?" 1 = Very difficult … 7 = Very easy.</p>
+<h3>A.2 After each version – System Usability Scale (SUS)</h3>
+<p>Each statement is answered from Strongly disagree to Strongly agree, and the app calculates the 0–100 score.</p>
+<ol>
+  <li>I think that I would like to use this app frequently.</li>
+  <li>I found the app unnecessarily complex.</li>
+  <li>I thought the app was easy to use.</li>
+  <li>I think that I would need the support of a technical person to be able to use this app.</li>
+  <li>I found the various functions in this app were well integrated.</li>
+  <li>I thought there was too much inconsistency in this app.</li>
+  <li>I would imagine that most people would learn to use this app very quickly.</li>
+  <li>I found the app very cumbersome to use.</li>
+  <li>I felt very confident using the app.</li>
+  <li>I needed to learn a lot of things before I could get going with this app.</li>
+</ol>
+<h3>A.3 After each version – NASA-TLX (raw), cognitive load</h3>
+<p>Six questions on a 1–10 scale (1 = very little, 10 = very much; for the performance question, 1 = perfectly, 10 = not at all). The app rescales them to 0–100 and averages them; higher means more workload.</p>
+<ol>
+  <li><strong>Mental:</strong> How much thinking did using the app take? (remembering, deciding, reading)</li>
+  <li><strong>Physical:</strong> How much physical effort did it take? (pressing, tapping, holding the phone)</li>
+  <li><strong>Temporal:</strong> How rushed or hurried did you feel?</li>
+  <li><strong>Performance:</strong> How successful were you in doing what you were asked?</li>
+  <li><strong>Effort:</strong> How hard did you have to work to do the tasks?</li>
+  <li><strong>Frustration:</strong> How stressed, irritated or discouraged did you feel?</li>
+</ol>
+
+<h2>Appendix B. Category Screener (in the app)</h2>
+<table>
+  <thead><tr><th style="width:24%">Category</th><th>Question (No / Sometimes / Yes)</th></tr></thead>
+  <tbody>
+    <tr><td>Eyesight</td><td>Is small writing on a phone hard for you to read?</td></tr>
+    <tr><td>Hand steadiness</td><td>Do your hands shake, or do you often press the wrong button?</td></tr>
+    <tr><td>Memory &amp; navigation</td><td>Do you sometimes forget the steps or feel lost in phone apps?</td></tr>
+    <tr><td>Privacy</td><td>Do you worry about apps using your personal information or location?</td></tr>
+    <tr><td>New to apps</td><td>How often do you use apps like Careem or Uber? (Often / Sometimes / Never)</td></tr>
+  </tbody>
+</table>
+<p>"Sometimes" or "Yes" places the person in that category. One person can be in several categories; the strongest answer is the primary category.</p>
+
+<h2>Appendix C. Session Checklist</h2>
+<table>
+  <thead><tr><th style="width:24%">When</th><th>Check</th></tr></thead>
+  <tbody>
+    <tr><td>Before the first session</td><td>App on the home screen; trial data cleared; auto-lock off; volume on; consent forms printed</td></tr>
+    <tr><td>Before each session</td><td>Look up the participant's group in Table 6</td></tr>
+    <tr><td>During the session</td><td>Screener done; correct version and task set; instructions read aloud; no help; 5-minute limit; SUS and TLX after each version</td></tr>
+    <tr><td>After each session</td><td>Download all files (events, task summary, SUS, TLX); save the notes</td></tr>
+  </tbody>
+</table>
+
+<h2>References</h2>
+<ol class="refs">
+  <li>Othman, S., Mohamad Ali, N., &amp; Lee, H. (2026). Toward adaptive user interface design strategies for older adults: A thematic analysis. <em>IEEE Access, 14</em>, 43472–43490. https://doi.org/10.1109/ACCESS.2026.3675691</li>
+  <li>Brooke, J. (1996). SUS: A "quick and dirty" usability scale. In P. W. Jordan, B. Thomas, B. A. Weerdmeester &amp; I. L. McClelland (Eds.), <em>Usability Evaluation in Industry</em> (pp. 189–194). Taylor &amp; Francis.</li>
+  <li>Hart, S. G., &amp; Staveland, L. E. (1988). Development of NASA-TLX (Task Load Index): Results of empirical and theoretical research. In P. A. Hancock &amp; N. Meshkati (Eds.), <em>Human Mental Workload</em> (pp. 139–183). North-Holland.</li>
+  <li>Sauro, J., &amp; Dumas, J. S. (2009). Comparison of three one-question, post-task usability questionnaires. In <em>Proceedings of CHI '09</em> (pp. 1599–1608). ACM.</li>
+  <li>Sauro, J. (2011). <em>A Practical Guide to the System Usability Scale</em>. Measuring Usability LLC.</li>
+</ol>
+
+</body>
+</html>

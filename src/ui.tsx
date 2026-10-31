@@ -1,9 +1,13 @@
 import { createContext, useContext, useEffect, useRef, type ReactNode } from 'react'
 import { log, skipNextTap } from './logger'
-import { ERRORS, type ErrorId, type RideTypeId } from './data'
+import type { ErrorId, RideTypeId, Schedule } from './data'
+import { ALL_KEYS, tr, type Lang, type StrKey, type Vars } from './i18n'
+import { feedback, speak } from './assist'
+import type { Prefs } from './prefs'
 
 export type Profile = 'A' | 'B'
 export type ScreenId = 'home' | 'pickup' | 'destination' | 'where' | 'ride-type' | 'confirm' | 'ride' | 'privacy' | 'driver' | 'complete'
+  | 'settings' | 'g-pickup' | 'g-dest' | 'g-ride' | 'g-confirm' | 'scheduled' | 'privacy-center' | 'activity' | 'account'
 
 export interface Ride {
   pickup: string | null
@@ -13,8 +17,16 @@ export interface Ride {
   destHistory: string[] // every destination chosen, in order (used by task goals)
   driverAssigned: boolean
   editing: 'pickup' | 'destination' | null // picker opened from the confirm step; return there after choosing
+  scheduledFor: Schedule
+  sharedWith: string | null // contact id
 }
-export const NEW_RIDE: Ride = { pickup: null, destination: null, rideType: null, status: 'draft', destHistory: [], driverAssigned: false, editing: null }
+export const NEW_RIDE: Ride = {
+  pickup: null, destination: null, rideType: null, status: 'draft', destHistory: [], driverAssigned: false, editing: null,
+  scheduledFor: 'now', sharedWith: null,
+}
+
+// First booking step: A = separate pickup screen; B = merged "Where" screen, or the step-by-step wizard.
+export const startScreen = (profile: Profile, guided: boolean): ScreenId => (profile === 'A' ? 'pickup' : guided ? 'g-pickup' : 'where')
 
 export interface Ctx {
   profile: Profile
@@ -29,9 +41,17 @@ export interface Ctx {
   location: 'unknown' | 'allowed' | 'denied'
   setLocation: (v: 'allowed' | 'denied') => void
   showUndo: (msg: string, undo: () => void, ms?: number) => void
-  textSize: number // 0 | 1 | 2 → A / A+ / A++ (Profile B)
-  setTextSize: (n: number) => void
+  prefs: Prefs // effective prefs: STANDARD_PREFS in A, the participant's adaptive prefs in B
+  setPrefs: (patch: Partial<Prefs>, source?: 'user' | 'adaptation') => void
+  lang: Lang
+  t: (key: StrKey, vars?: Vars) => string
+  pn: (placeId: string | null) => string // localised place name
+  pa: (placeId: string | null) => string // localised area
+  money: (n: number) => string
+  arr: string // route arrow, flipped for right-to-left
+  nm: (o: { name: string; ur?: string }) => string // localised person name
   openPanel: () => void
+  openHelp: () => void
 }
 export const AppCtx = createContext<Ctx>(null!)
 export const useApp = () => useContext(AppCtx)
@@ -59,6 +79,23 @@ const PATHS = {
   chevron: 'M6 9l6 6 6-6',
   edit: 'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',
   undo: 'M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3',
+  gear: 'M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z',
+  eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6',
+  hand: 'M8 13V5a1.5 1.5 0 013 0v6M11 11V4a1.5 1.5 0 013 0v7M14 11V6a1.5 1.5 0 013 0v8a7 7 0 01-7 7 6 6 0 01-5-3l-2-4a1.5 1.5 0 012.5-1.5L8 14',
+  help: 'M12 21a9 9 0 100-18 9 9 0 000 18zM9.5 9a2.5 2.5 0 015 0c0 2-2.5 2-2.5 4M12 17h.01',
+  lock: 'M5 11h14v10H5zM8 11V7a4 4 0 018 0v4',
+  minus: 'M5 12h14',
+  bag: 'M5 8h14l-1 12H6zM9 8V6a3 3 0 016 0v2',
+  plane: 'M2 13l20-8-6 16-4-6zM12 15l4-10',
+  train: 'M6 3h12v12H6zM6 10h12M9 18l-2 3M15 18l2 3M9 13h.01M15 13h.01',
+  wave: 'M2 10c2.5-3 5-3 7.5 0s5 3 7.5 0 3.5-1.5 5 0M2 16c2.5-3 5-3 7.5 0s5 3 7.5 0 3.5-1.5 5 0',
+  landmark: 'M3 21h18M5 21V10M19 21V10M9 21V10M15 21V10M2 10l10-7 10 7z',
+  shop: 'M4 9l1-5h14l1 5M4 9h16v11H4zM9 20v-6h6v6',
+  share: 'M18 8a3 3 0 100-6 3 3 0 000 6zM6 15a3 3 0 100-6 3 3 0 000 6zM18 22a3 3 0 100-6 3 3 0 000 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4',
+  shield: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM9 12l2 2 4-4',
+  refresh: 'M3 12a9 9 0 0115-6.7L21 8M21 3v5h-5M21 12a9 9 0 01-15 6.7L3 16M3 21v-5h5',
+  volume: 'M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 010 6M19 6a8 8 0 010 12',
+  mic: 'M12 15a3 3 0 003-3V6a3 3 0 00-6 0v6a3 3 0 003 3zM5 11a7 7 0 0014 0M12 18v3',
 }
 export type IconName = keyof typeof PATHS
 
@@ -69,37 +106,58 @@ export const Icon = ({ name, size = 24 }: { name: IconName; size?: number }) => 
   </svg>
 )
 
-// Strategy 4: icon-only in A (label is aria only), icon + visible text in B.
+// Labelled icons: icon-only in A (label is aria only); visible words in B unless the user turned them off.
 // `text` = shorter visible label when the aria label is long.
 export function IconBtn({ id, icon, label, text, onClick, className = '' }: { id: string; icon: IconName; label: string; text?: string; onClick: () => void; className?: string }) {
-  const { profile } = useApp()
+  const { prefs } = useApp()
   return (
     <button data-id={id} className={`icon-btn ${className}`} aria-label={label} onClick={onClick}>
       <Icon name={icon} />
-      {profile === 'B' && <span>{text ?? label}</span>}
+      {prefs.labels && <span>{text ?? label}</span>}
     </button>
   )
 }
 
 export function ErrorMsg({ id }: { id: ErrorId }) {
-  const { profile } = useApp()
-  useEffect(() => log('error_shown', { detail: id }), [id])
+  const { profile, prefs, lang } = useApp()
+  useEffect(() => {
+    log('error_shown', { detail: id })
+    if (profile === 'B' && prefs.feedback) feedback('error')
+    if (profile === 'B' && prefs.autoRead) speak(tr(lang, `err.${id}.b` as StrKey), lang)
+  }, [id])
   return (
     <p className="error" role="alert" data-error={id}>
       {profile === 'B' && <Icon name="alert" />}
-      <span>{ERRORS[id][profile === 'B' ? 'b' : 'a']}</span>
+      <span>{tr(lang, `err.${id}.${profile === 'B' ? 'b' : 'a'}` as StrKey)}</span>
     </p>
   )
 }
 
-export function Header({ title, noBack }: { title: string; noBack?: boolean }) {
-  const { back } = useApp()
+// B adds a labelled Help button on every screen (explicit help; recognition over recall)
+// and, when enabled, Read aloud (assistive technology). Guided steps can speak their question on arrival.
+export function Header({ title, noBack, autoSpeak }: { title: string; noBack?: boolean; autoSpeak?: boolean }) {
+  const { back, profile, prefs, openHelp, t } = useApp()
+  const read = useReadAloud()
+  useEffect(() => { if (autoSpeak && profile === 'B' && prefs.autoRead) read(title) }, [title])
   return (
     <header className="header">
-      {!noBack && <IconBtn id="btn-back" icon="back" label="Back" onClick={() => back('app')} />}
+      {!noBack && <IconBtn id="btn-back" icon="back" label={t('common.back')} onClick={() => back('app')} />}
       <h1>{title}</h1>
+      {profile === 'B' && prefs.readAloud && <IconBtn id="btn-read-aloud" icon="volume" label={t('tts.read')} onClick={() => read()} className="help-btn" />}
+      {profile === 'B' && <IconBtn id="btn-help" icon="help" label={t('qa.help')} onClick={openHelp} className={prefs.readAloud ? '' : 'help-btn'} />}
     </header>
   )
+}
+
+// Read the current screen aloud: its heading plus the plain-language help for it (or a given text).
+export function useReadAloud() {
+  const { screen, lang } = useApp()
+  return (text?: string) => {
+    const key = `help.${screen}` as StrKey
+    const heading = (document.querySelector('.screen h1')?.textContent ?? '').trim().replace(/[^.?!؟۔]$/, '$&.')
+    const body = text ?? `${heading} ${tr(lang, ALL_KEYS.includes(key) ? key : 'help.default')}`
+    if (speak(body, lang)) log('tts_used', { detail: screen })
+  }
 }
 
 export const Screen = ({ id, children }: { id: string; children: ReactNode }) => (
@@ -131,16 +189,19 @@ export function MapView({ car, height = 220 }: { car?: number; height?: number }
   )
 }
 
-// Profile B, strategy 1: in-app text size control
-export function TextSizeControl() {
-  const { textSize, setTextSize } = useApp()
+// Profile B Home: quick text-size stepper + entry to "Make the app easier" (paper strategy 2, personalised interface)
+export function QuickControls() {
+  const { prefs, setPrefs, go, t } = useApp()
+  const size = (d: number) => setPrefs({ textSize: Math.min(3, Math.max(0, prefs.textSize + d)) as Prefs['textSize'] })
   return (
-    <div className="text-size" role="group" aria-label="Text size">
-      <span>Text size</span>
-      {['A', 'A+', 'A++'].map((l, i) => (
-        <button key={l} data-id={`text-size-${i}`} aria-pressed={textSize === i}
-          className={textSize === i ? 'on' : ''} onClick={() => setTextSize(i)}>{l}</button>
-      ))}
+    <div className="quick-controls">
+      <button data-id="btn-settings" className="settings-btn" onClick={() => go('settings')}>
+        <Icon name="gear" /><span>{t('home.settings')}</span>
+      </button>
+      <div className="text-size" role="group" aria-label={t('home.textSize')}>
+        <button data-id="text-size-down" aria-label={t('home.smaller')} disabled={prefs.textSize === 0} onClick={() => size(-1)}>A−</button>
+        <button data-id="text-size-up" aria-label={t('home.bigger')} disabled={prefs.textSize === 3} onClick={() => size(1)}>A+</button>
+      </div>
     </div>
   )
 }

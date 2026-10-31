@@ -7,6 +7,7 @@ const block = sel => Object.fromEntries(
   [...css.slice(css.indexOf(sel)).split('}')[0].matchAll(/--([\w-]+):\s*(#[0-9a-f]{6})/gi)].map(m => [m[1], m[2]]))
 const A = block(':root')
 const B = { ...A, ...block("[data-profile='B']") }
+const BH = { ...B, ...block("[data-profile='B'][data-contrast='high']") }
 
 const lum = hex => {
   const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
@@ -23,7 +24,7 @@ const PAIRS = [
 const B_ONLY = [['danger', '#fdecea']] // B error box background
 
 let fail = 0
-for (const [name, t, min, pairs] of [['A', A, 4.5, PAIRS], ['B', B, 7, [...PAIRS, ...B_ONLY]]]) {
+for (const [name, t, min, pairs] of [['A', A, 4.5, PAIRS], ['B', B, 7, [...PAIRS, ...B_ONLY]], ['B high contrast', BH, 7, [...PAIRS, ...B_ONLY]]]) {
   console.log(`\nProfile ${name} (min ${min}:1)`)
   for (const [f, b] of pairs) {
     const fc = f.startsWith('#') ? f : t[f], bc = b.startsWith('#') ? b : t[b]

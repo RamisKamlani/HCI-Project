@@ -47,3 +47,17 @@
   --accent-soft: #d9efe3;
   --danger: #a00000;   /* ~9.6:1 */
 }
+
+/* Version B + "Extra-clear colours" setting: maximum contrast, solid borders (WCAG AAA) */
+[data-profile='B'][data-contrast='high'] {
+  --fg: #000000;
+  --muted: #000000;
+  --surface: #ffffff;
+  --border: #000000;
+  --accent: #003d24;   /* ~12.9:1 with white text */
+  --accent-soft: #ffffff;
+  --danger: #8b0000;   /* ~10.8:1 */
+  --map-land: #ffffff;
+  --map-water: #9cc3dc;
+  --map-road: #c8c8c8;
+}

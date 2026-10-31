@@ -32,7 +32,9 @@ describe('tap classification + summary', () => {
     expect(ev.find(e => e.eventType === 'screen_exit' && e.screenId === 'where')?.detail).toBe('dwellMs=7000')
     expect(L.summarize(ev)).toEqual([{
       participantId: 'P01', profile: 'B', taskSet: 1, taskId: 'T1', attempt: 1, completed: 'yes', durationMs: 10000,
-      taps: 4, misTaps: 1, repeatedTaps: 1, backs: 1, errors: 1, undos: 0, switchRecommended: 'no', seq: '',
+      taps: 4, misTaps: 1, repeatedTaps: 1, backs: 1, errors: 1, undos: 0,
+      hesitationMs: 0, helps: 0, hints: 0, adaptationsApplied: 0, adaptationsRejected: 0, wouldAdapt: 0,
+      assistedTaps: 0, filteredTaps: 0, voiceSearches: 0, readAlouds: 0, prefsChanges: 0, seq: '',
     }])
 
     // nothing is logged between tasks
@@ -64,28 +66,6 @@ describe('task goals', () => {
   })
 })
 
-describe('adaptation (logging only)', () => {
-  const ev = (eventType: string): Logger.LogEvent => ({
-    participantId: 'P', profile: 'A', taskSet: 1, taskId: 'T1', timestamp: 0, screenId: 's', eventType, targetId: '', x: '', y: '', detail: '',
-  })
-  const visit = (errors: string[]) => [ev('screen_enter'), ...errors.map(ev), ev('tap'), ev('screen_exit')]
-
-  it('needs 3 completed screens, then averages errors over the last 3', async () => {
-    const { errorRate, shouldRecommendB } = await import('./adaptation')
-    const base = [ev('task_start')]
-    expect(errorRate([...base, ...visit(['mis_tap']), ...visit([])])).toBeNull()
-    // 0 + 2 + 2 = 4/3 = 1.33 → below 1.5
-    const low = [...base, ...visit([]), ...visit(['mis_tap', 'back']), ...visit(['repeated_tap', 'mis_tap'])]
-    expect(errorRate(low)).toBeCloseTo(4 / 3)
-    expect(shouldRecommendB(low)).toBe(false)
-    // window rolls: oldest (0) drops out → 2 + 2 + 1 = 5/3 → recommend
-    const high = [...low, ...visit(['back'])]
-    expect(shouldRecommendB(high)).toBe(true)
-    // earlier task's errors don't leak into a new task
-    expect(errorRate([...high, ev('task_start'), ...visit([]), ...visit([]), ...visit([])])).toBe(0)
-  })
-})
-
 describe('questionnaires + demographics', () => {
   it('scores SUS on the standard 0–100 scale', () => {
     expect(L.susScore(Array(10).fill(3))).toBe(50)
@@ -103,5 +83,31 @@ describe('questionnaires + demographics', () => {
     const tasks = L.tasksTable()
     expect(tasks.map(r => [r.taskId, r.completed, r.seq, r.age, r.gender])).toEqual([['T1', 'no', 2, '67', 'Female'], ['T2', 'yes', 6, '67', 'Female']])
     expect(L.susTable()[0]).toMatchObject({ participantId: 'P05', profile: 'A', score: 50, age: '67' })
+  })
+})
+
+describe('cognitive load + adaptation metrics', () => {
+  it('scores raw NASA-TLX on 0–100', () => {
+    expect(L.tlxScore([1, 1, 1, 1, 1, 1])).toBe(0)
+    expect(L.tlxScore([10, 10, 10, 10, 10, 10])).toBe(100)
+    expect(L.tlxScore([1, 10, 1, 10, 1, 10])).toBe(50)
+  })
+
+  it('computes hesitation (time to first touch per screen) and counts help, hints and adaptations', () => {
+    vi.useFakeTimers(); vi.setSystemTime(0)
+    L.clearAll()
+    L.updateSession({ participantId: 'P07', profile: 'B', taskSet: 1 })
+    L.startTask('T1')                                  // screen_enter home at t=0
+    vi.setSystemTime(4000); L.recordTap('btn-where-to', 1, 1) // 4 s to first touch
+    L.enterScreen('where')                             // t=4000
+    vi.setSystemTime(10_000); L.log('hint_shown', { targetId: 'R2' }); L.log('help_opened')
+    vi.setSystemTime(12_000); L.recordTap(null, 1, 1)   // 8 s to first touch (a mis-tap still counts)
+    L.log('adaptation_applied', { targetId: 'R1' }); L.log('adaptation_undone', { targetId: 'R1' }); L.log('assisted_tap')
+    vi.setSystemTime(13_000); L.endTask('task_complete')
+    L.saveTlx([5, 5, 5, 5, 5, 5])
+    const [row] = L.tasksTable()
+    expect([row.hesitationMs, row.helps, row.hints, row.adaptationsApplied, row.adaptationsRejected, row.assistedTaps]).toEqual([6000, 1, 1, 1, 1, 1])
+    expect(L.tlxTable()[0]).toMatchObject({ participantId: 'P07', profile: 'B', mental: 5, rawTlx: 44.4 })
+    vi.useRealTimers()
   })
 })

@@ -2,13 +2,16 @@
 // ponytail: localStorage caps at ~5MB (~20k events); move to IndexedDB if a study grows past that.
 import type { Profile } from './ui'
 import type { TaskId, TaskSet } from './tasks'
+import type { Lang } from './i18n'
+import { clearPrefs } from './prefs'
+import { clearHistory } from './history'
 
 export interface Session {
   participantId: string
   profile: Profile
   taskSet: TaskSet
   task: { id: TaskId; start: number } | null // running task
-  textSize: number
+  lang: Lang // participant-level, applies to both conditions
 }
 
 export interface LogEvent {
@@ -29,7 +32,8 @@ const SKEY = 'hci-session-v1'
 const LKEY = 'hci-log-v1'
 const PKEY = 'hci-participants-v1'
 const SUSKEY = 'hci-sus-v1'
-const DEFAULT: Session = { participantId: '', profile: 'A', taskSet: 1, task: null, textSize: 0 }
+const TLXKEY = 'hci-tlx-v1'
+const DEFAULT: Session = { participantId: '', profile: 'A', taskSet: 1, task: null, lang: 'en' }
 
 function read<T>(key: string, fallback: T): T {
   try { return JSON.parse(localStorage.getItem(key) ?? '') ?? fallback } catch { return fallback }
@@ -46,7 +50,13 @@ export function updateSession(patch: Partial<Session>) {
 let events = read<LogEvent[]>(LKEY, [])
 export const readLog = () => events
 
-type Extra = { targetId?: string; x?: number; y?: number; detail?: string }
+type Extra = { targetId?: string; x?: number; y?: number; detail?: string; near?: number }
+
+// Live event stream for the adaptation engine. Listeners hear every event – also outside tasks (practice),
+// where nothing is stored – because the interface should keep adapting either way.
+export interface LiveEvent { eventType: string; screenId: string; targetId: string; detail: string; near?: number; t: number }
+const listeners = new Set<(e: LiveEvent) => void>()
+export function onLog(fn: (e: LiveEvent) => void) { listeners.add(fn); return () => { listeners.delete(fn) } }
 function push(taskId: TaskId | '', screen: string, eventType: string, extra: Extra) {
   const s = session
   events.push({
@@ -59,6 +69,8 @@ function push(taskId: TaskId | '', screen: string, eventType: string, extra: Ext
 
 // Only records while a task is running, so setup/practice taps don't pollute the data.
 export function log(eventType: string, extra: Extra = {}) {
+  const live = { eventType, screenId, targetId: extra.targetId ?? '', detail: extra.detail ?? '', near: extra.near, t: Date.now() }
+  listeners.forEach(fn => fn(live))
   if (session.task) push(session.task.id, screenId, eventType, extra)
 }
 
@@ -84,11 +96,11 @@ let lastTap = { id: '', t: 0 }
 let skipNext = false
 export const skipNextTap = () => { skipNext = true } // researcher long-press on the logo
 export const pointerStarted = () => { skipNext = false } // a skip only applies to the press that set it
-export function recordTap(id: string | null, x: number, y: number, missedOn = '') {
+export function recordTap(id: string | null, x: number, y: number, missedOn = '', near?: number) {
   if (skipNext) return void (skipNext = false)
   const t = Date.now()
   if (!id) {
-    log('mis_tap', { x, y, detail: missedOn })
+    log('mis_tap', { x, y, detail: missedOn, near })
     lastTap = { id: '', t: 0 }
     return
   }
@@ -116,17 +128,34 @@ export function endTask(outcome: 'task_complete' | 'task_failed') {
 }
 
 // ── participants (demographics), keyed by participant ID
-export interface Participant { age: string; gender: string; smartphoneUse: string; rideHailingUse: string; glasses: string; notes: string }
-export const EMPTY_PARTICIPANT: Participant = { age: '', gender: '', smartphoneUse: '', rideHailingUse: '', glasses: '', notes: '' }
+export interface Participant {
+  age: string; gender: string; smartphoneUse: string; rideHailingUse: string; glasses: string; notes: string
+  categories: string; primaryCategory: string; screener: string // from the in-app screener (prefs.ts)
+}
+export const EMPTY_PARTICIPANT: Participant = {
+  age: '', gender: '', smartphoneUse: '', rideHailingUse: '', glasses: '', notes: '', categories: '', primaryCategory: '', screener: '',
+}
 let participants = read<Record<string, Participant>>(PKEY, {})
 export const getParticipant = (id: string): Participant => ({ ...EMPTY_PARTICIPANT, ...participants[id] })
-export function saveParticipant(id: string, p: Participant) {
-  participants = { ...participants, [id]: p }
+export function saveParticipant(id: string, patch: Partial<Participant>) {
+  participants = { ...participants, [id]: { ...getParticipant(id), ...patch } }
   localStorage.setItem(PKEY, JSON.stringify(participants))
 }
 const withDemographics = <T extends { participantId: string }>(r: T) => ({ ...r, ...getParticipant(r.participantId) })
 
 // ── System Usability Scale (10 items, 1–5), once per participant per profile block
+export const SUS_ITEMS_UR = [
+  'میرا خیال ہے کہ میں یہ ایپ اکثر استعمال کرنا چاہوں گا۔',
+  'مجھے یہ ایپ غیر ضروری طور پر پیچیدہ لگی۔',
+  'میرے خیال میں یہ ایپ استعمال کرنا آسان تھا۔',
+  'میرا خیال ہے کہ یہ ایپ استعمال کرنے کے لیے مجھے کسی تکنیکی ماہر کی مدد درکار ہوگی۔',
+  'مجھے اس ایپ کے مختلف حصے آپس میں اچھی طرح جڑے ہوئے لگے۔',
+  'مجھے اس ایپ میں بہت زیادہ بے ربطی محسوس ہوئی۔',
+  'میرا اندازہ ہے کہ زیادہ تر لوگ یہ ایپ بہت جلد استعمال کرنا سیکھ لیں گے۔',
+  'مجھے یہ ایپ استعمال کرنا بہت بوجھل لگا۔',
+  'مجھے یہ ایپ استعمال کرتے ہوئے بہت اعتماد محسوس ہوا۔',
+  'اس ایپ کو استعمال شروع کرنے سے پہلے مجھے بہت سی چیزیں سیکھنی پڑیں۔',
+]
 export const SUS_ITEMS = [
   'I think that I would like to use this app frequently.',
   'I found the app unnecessarily complex.',
@@ -152,13 +181,35 @@ export function saveSus(answers: number[]) {
   localStorage.setItem(SUSKEY, JSON.stringify(sus))
 }
 
+// ── NASA-TLX (raw): six workload items on a 1–10 scale, once per participant per version.
+// Raw TLX = mean of the items rescaled to 0–100; higher = more workload. Performance: 1 = perfect, 10 = failure.
+export const TLX_ITEMS = ['mental', 'physical', 'temporal', 'performance', 'effort', 'frustration'] as const
+export type TlxItem = typeof TLX_ITEMS[number]
+export const tlxScore = (v: number[]) => Math.round((v.reduce((s, x) => s + (x - 1) / 9 * 100, 0) / v.length) * 10) / 10
+
+export type TlxResult = { participantId: string; profile: Profile; taskSet: TaskSet; timestamp: number; rawTlx: number } & Record<TlxItem, number>
+let tlx = read<TlxResult[]>(TLXKEY, [])
+export const readTlx = () => tlx
+export function saveTlx(values: number[]) {
+  const s = session
+  tlx = [...tlx, {
+    participantId: s.participantId, profile: s.profile, taskSet: s.taskSet, timestamp: Date.now(),
+    ...Object.fromEntries(TLX_ITEMS.map((k, i) => [k, values[i]])), rawTlx: tlxScore(values),
+  } as TlxResult]
+  localStorage.setItem(TLXKEY, JSON.stringify(tlx))
+}
+
 export function clearAll() {
   localStorage.removeItem(LKEY)
   localStorage.removeItem(PKEY)
   localStorage.removeItem(SUSKEY)
+  localStorage.removeItem(TLXKEY)
+  clearPrefs()
+  clearHistory()
   events = []
   participants = {}
   sus = []
+  tlx = []
   session = { ...DEFAULT }
   localStorage.setItem(SKEY, JSON.stringify(session))
 }
@@ -166,7 +217,18 @@ export function clearAll() {
 export interface TaskSummary {
   participantId: string; profile: Profile; taskSet: TaskSet; taskId: TaskId | ''; attempt: number
   completed: 'yes' | 'no'; durationMs: number; taps: number; misTaps: number; repeatedTaps: number
-  backs: number; errors: number; undos: number; switchRecommended: 'yes' | 'no'; seq: number | ''
+  backs: number; errors: number; undos: number
+  // cognitive-load indicators
+  hesitationMs: number | '' // mean time from entering a screen to the first touch on it
+  helps: number // help sheet opened
+  hints: number // just-in-time hints shown (R2/R5)
+  // adaptation (B) and shadow adaptation (A)
+  adaptationsApplied: number // applied automatically or accepted offers
+  adaptationsRejected: number // undone, declined or muted
+  wouldAdapt: number // A only: rules that would have fired
+  assistedTaps: number; filteredTaps: number
+  voiceSearches: number; readAlouds: number; prefsChanges: number
+  seq: number | ''
 }
 
 // One row per task attempt, derived from the event log (never stored separately, so it can't drift).
@@ -174,14 +236,19 @@ export function summarize(events: LogEvent[]): TaskSummary[] {
   const rows: TaskSummary[] = []
   const attempts: Record<string, number> = {}
   let cur: (TaskSummary & { start: number }) | null = null
+  let enteredAt: number | null = null // screen entered, still waiting for its first touch
+  let latencies: number[] = []
   for (const e of events) {
     if (e.eventType === 'task_start') {
       const key = `${e.participantId}|${e.taskSet}|${e.taskId}`
       attempts[key] = (attempts[key] ?? 0) + 1
       cur = {
         participantId: e.participantId, profile: e.profile, taskSet: e.taskSet, taskId: e.taskId, attempt: attempts[key],
-        completed: 'no', durationMs: 0, taps: 0, misTaps: 0, repeatedTaps: 0, backs: 0, errors: 0, undos: 0, switchRecommended: 'no', seq: '', start: e.timestamp,
+        completed: 'no', durationMs: 0, taps: 0, misTaps: 0, repeatedTaps: 0, backs: 0, errors: 0, undos: 0,
+        hesitationMs: '', helps: 0, hints: 0, adaptationsApplied: 0, adaptationsRejected: 0, wouldAdapt: 0,
+        assistedTaps: 0, filteredTaps: 0, voiceSearches: 0, readAlouds: 0, prefsChanges: 0, seq: '', start: e.timestamp,
       }
+      enteredAt = null; latencies = []
       continue
     }
     if (e.eventType === 'seq') { // arrives after the task ended → belongs to the last finished row
@@ -190,18 +257,33 @@ export function summarize(events: LogEvent[]): TaskSummary[] {
       continue
     }
     if (!cur) continue
+    if (e.eventType === 'screen_enter') enteredAt = e.timestamp
+    if ((e.eventType === 'tap' || e.eventType === 'mis_tap') && enteredAt !== null) {
+      latencies.push(e.timestamp - enteredAt)
+      enteredAt = null
+    }
     switch (e.eventType) {
       case 'tap': cur.taps++; break
       case 'mis_tap': cur.taps++; cur.misTaps++; break
+      case 'help_opened': cur.helps++; break
+      case 'hint_shown': cur.hints++; break
+      case 'adaptation_applied': case 'adaptation_accepted': cur.adaptationsApplied++; break
+      case 'adaptation_undone': case 'adaptation_declined': case 'adaptation_muted': cur.adaptationsRejected++; break
+      case 'assisted_tap': cur.assistedTaps++; break
+      case 'filtered_tap': cur.filteredTaps++; break
+      case 'voice_search': cur.voiceSearches++; break
+      case 'tts_used': cur.readAlouds++; break
+      case 'prefs_changed': cur.prefsChanges++; break
       case 'repeated_tap': cur.repeatedTaps++; break
       case 'back': cur.backs++; break
       case 'error_shown': cur.errors++; break
       case 'undo': cur.undos++; break
-      case 'switch_recommended': cur.switchRecommended = 'yes'; break
+      case 'adaptation_would_apply': cur.wouldAdapt++; break
       case 'task_complete':
       case 'task_failed': {
         const { start, ...row } = cur
-        rows.push({ ...row, completed: e.eventType === 'task_complete' ? 'yes' : 'no', durationMs: e.timestamp - start })
+        const hesitationMs = latencies.length ? Math.round(latencies.reduce((a, b) => a + b, 0) / latencies.length) : ''
+        rows.push({ ...row, hesitationMs, completed: e.eventType === 'task_complete' ? 'yes' : 'no', durationMs: e.timestamp - start })
         cur = null
       }
     }
@@ -230,14 +312,17 @@ export function download(name: string, text: string, type: string) {
 
 export const tasksTable = () => summarize(events).map(withDemographics)
 export const susTable = () => sus.map(withDemographics)
+export const tlxTable = () => tlx.map(withDemographics)
 
-export function exportFiles(kind: 'events' | 'tasks' | 'sus' | 'json') {
+export type ExportKind = 'events' | 'tasks' | 'sus' | 'tlx' | 'json'
+export function exportFiles(kind: ExportKind) {
   const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')
   if (kind === 'events') download(`ridekhi-events-${stamp}.csv`,
     toCsv(events.map(e => ({ ...e, time: new Date(e.timestamp).toISOString() }))), 'text/csv')
   if (kind === 'tasks') download(`ridekhi-tasks-${stamp}.csv`, toCsv(tasksTable()), 'text/csv')
   if (kind === 'sus') download(`ridekhi-sus-${stamp}.csv`, toCsv(susTable()), 'text/csv')
+  if (kind === 'tlx') download(`ridekhi-tlx-${stamp}.csv`, toCsv(tlxTable()), 'text/csv')
   if (kind === 'json') download(`ridekhi-all-${stamp}.json`, JSON.stringify({
-    exportedAt: new Date().toISOString(), participants, tasks: tasksTable(), sus: susTable(), events,
+    exportedAt: new Date().toISOString(), participants, tasks: tasksTable(), sus: susTable(), tlx: tlxTable(), events,
   }, null, 2), 'application/json')
 }
