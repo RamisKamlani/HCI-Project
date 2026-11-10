@@ -12,6 +12,21 @@ Nothing is real: no maps API, GPS, payments, accounts or backend. It works fully
 - Live: https://ride-khi.vercel.app/. Vercel auto-deploys `main` from the private GitHub repo `RamisKamlani/HCI-Project`.
 - Docs: `README.md` (user guide + plan summary), `docs/experimental-plan.html` → `docs/experimental-plan.pdf` (Milestone 1 plan). Regenerate the PDF with headless Edge; the command is in the HTML's top comment.
 
+## Current status (updated November 2026) – read this first
+- **The app is finished and deployed** (all 7 phases below are done). The project is now in the **data-collection and results-report** stage.
+- **Course deliverable in progress:** a results report covering title and objective, methodology, data collection, results with tables and charts, analysis and discussion, and conclusion. It is produced by **`scripts/report.mjs`** from the app's real exports (see "Results report" below).
+- **🚫 Never fabricate, simulate or "fill in" participant data or results for a submission.** The user once asked for invented results; that was declined. The agreed path is to run real sessions (even a small pilot of 3–6 older adults) and generate the report from the exports. If there are fewer than 8 participants, the report calls the study a **pilot** instead of padding numbers. Test fixtures for the generator live in `scripts/report.test.mjs` only, and anything built from them is watermarked **TEST DATA – NOT REAL RESULTS**.
+- **Study protocol:** see `docs/experimental-plan.pdf`. In short: within-subjects, ≥ 8 adults aged 60+, four counterbalanced groups, T1–T4, SEQ after each task, SUS and NASA-TLX after each version, and three preference questions recorded on paper (`docs/preferences-template.csv`).
+
+## Results report
+```bash
+# 1. In each phone's researcher panel: Data → "All (JSON)". Put every exported file in data/ (git-ignored).
+# 2. Optional: data/preferences.csv (participantId,preferred,comment) from the paper notes; template in docs/.
+node scripts/report.mjs data            # → report/results.html + report/results.pdf (headless Edge)
+```
+- `scripts/report-lib.mjs` is pure and tested: it merges JSON exports (deduplicating events and task rows), builds per-participant A/B metrics, runs the Wilcoxon signed-rank test (exact for n ≤ 20), and produces the category table, the adaptation-kept percentage, SVG bar charts, and rule-based discussion and conclusion text that reflects the actual direction and significance.
+- Only the first attempt of each task counts in the comparisons. Time is averaged over completed tasks. Mistakes = misTaps + repeatedTaps + backs + errors.
+
 ## Commands
 ```bash
 npm run dev            # Vite dev server. Port 5173 is often taken by another project here: use --port 5199

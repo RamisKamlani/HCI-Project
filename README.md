@@ -162,6 +162,16 @@ Every row is joined with demographics, `categories`, `primaryCategory` and `scre
 
 **SUS CSV:** `q1…q10`, `score` (0–100). **TLX CSV:** `mental, physical, temporal, performance, effort, frustration` (1–10) and `rawTlx` (0–100, higher = more workload). Both carry demographics and categories. **All (JSON):** participants, tasks, SUS, TLX and events.
 
+## Results report (after the sessions)
+1. On every study phone: researcher panel → **Data → All (JSON)**. Copy each file into a `data/` folder in the project. This folder is git-ignored, so participant data never goes to GitHub.
+2. Optional: type the paper preference notes into `data/preferences.csv`. Start from the [template](docs/preferences-template.csv) (`participantId,preferred,comment`, where `preferred` is A or B).
+3. Run `npm run report`. This writes **`report/results.pdf`** (and `results.html`) with all six required sections:
+   - title and objective, methodology, data collection
+   - results: tables, bar charts, per-task, per-category and adaptation results
+   - analysis and discussion (Wilcoxon tests), and the conclusion (hypotheses table)
+
+Every number is computed from the exports. With fewer than 8 participants who used both versions, the report automatically calls the study a **pilot**.
+
 ## Settings you may want to change
 
 | What | Where |
