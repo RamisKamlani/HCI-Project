@@ -112,7 +112,7 @@ The full, simple-to-run plan is in **[docs/experimental-plan.pdf](docs/experimen
 - **RQ1:** Does the Adaptive version improve performance and **reduce cognitive load** vs. the Standard version?
 - **RQ2:** Does the benefit differ between **categories of older adults**?
 - **RQ3:** Do older adults **keep or undo** the automatic adaptations?
-- **Design:** within-subjects; **≥ 8 adults aged 60+**; four counterbalanced groups; two matched task sets of **four tasks**:
+- **Design:** within-subjects; **6 adults aged 60+ (pilot), run by a helper ([guide](docs/helper-guide.md))**; four counterbalanced groups; two matched task sets of **four tasks**:
   - T1 book
   - T2 change destination
   - T3 cancel after a driver is assigned

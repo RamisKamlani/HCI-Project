@@ -16,7 +16,7 @@ Nothing is real: no maps API, GPS, payments, accounts or backend. It works fully
 - **The app is finished and deployed** (all 7 phases below are done). The project is now in the **data-collection and results-report** stage.
 - **Course deliverable in progress:** a results report covering title and objective, methodology, data collection, results with tables and charts, analysis and discussion, and conclusion. It is produced by **`scripts/report.mjs`** from the app's real exports (see "Results report" below).
 - **🚫 Never fabricate, simulate or "fill in" participant data or results for a submission.** The user once asked for invented results; that was declined. The agreed path is to run real sessions (even a small pilot of 3–6 older adults) and generate the report from the exports. If there are fewer than 8 participants, the report calls the study a **pilot** instead of padding numbers. Test fixtures for the generator live in `scripts/report.test.mjs` only, and anything built from them is watermarked **TEST DATA – NOT REAL RESULTS**.
-- **Study protocol:** see `docs/experimental-plan.pdf`. In short: within-subjects, ≥ 8 adults aged 60+, four counterbalanced groups, T1–T4, SEQ after each task, SUS and NASA-TLX after each version, and three preference questions recorded on paper (`docs/preferences-template.csv`).
+- **Study protocol:** see `docs/experimental-plan.pdf`. In short: within-subjects, 6 adults aged 60+ (pilot, helper-run per `docs/helper-guide.md`; data comes back as WhatsApp JSON files), four counterbalanced groups, T1–T4, SEQ after each task, SUS and NASA-TLX after each version, and three preference questions recorded on paper (`docs/preferences-template.csv`).
 
 ## Results report
 ```bash

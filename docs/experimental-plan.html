@@ -68,7 +68,7 @@
   <div class="abstract">
     <h2>Summary</h2>
     <p>Othman, Mohamad Ali and Lee (2026) identify seven adaptive user-interface (AUI) strategies that address three kinds of challenge older adults face: cognitive challenges, reduced precision and dexterity, and privacy concerns. Their paper calls for the strategies to be tested against a conventional design using task completion, errors and cognitive load. We do exactly that.</p>
-    <p>At least eight adults aged 60 or over will each use two versions of our ride-hailing app:</p>
+    <p>Six adults aged 60 or over (a pilot study; up to eight if more volunteers join) will each use two versions of our ride-hailing app:</p>
     <ul>
       <li>a <em>Standard</em> version that looks like a normal modern app;</li>
       <li>an <em>Adaptive</em> version that sets itself up for the person's category of older adult (from a five-question screener), keeps adjusting while they use it, and explains every change.</li>
@@ -173,15 +173,15 @@
   <tbody>
     <tr><td>1</td><td>P01, P05</td><td>Standard (A) + Task set 1</td><td>Adaptive (B) + Task set 2</td></tr>
     <tr><td>2</td><td>P02, P06</td><td>Adaptive (B) + Task set 1</td><td>Standard (A) + Task set 2</td></tr>
-    <tr><td>3</td><td>P03, P07</td><td>Standard (A) + Task set 2</td><td>Adaptive (B) + Task set 1</td></tr>
-    <tr><td>4</td><td>P04, P08</td><td>Adaptive (B) + Task set 2</td><td>Standard (A) + Task set 1</td></tr>
+    <tr><td>3</td><td>P03</td><td>Standard (A) + Task set 2</td><td>Adaptive (B) + Task set 1</td></tr>
+    <tr><td>4</td><td>P04</td><td>Adaptive (B) + Task set 2</td><td>Standard (A) + Task set 1</td></tr>
   </tbody>
 </table>
-<p>If we recruit more than eight people, P09 onwards repeat Groups 1–4 in order.</p>
+<p>With six participants, Groups 1 and 2 have two people each and Groups 3 and 4 have one. If more people join, P07 onwards repeat Groups 3, 4, 1, 2 in that order, to even out the groups.</p>
 
 <h2>5. Participants</h2>
 <ul>
-  <li><strong>Number:</strong> at least 8 people. Where possible, include at least one person with each difficulty: memory, hands, eyesight, privacy worries, new to apps.</li>
+  <li><strong>Number:</strong> 6 people (pilot study), up to 8 if more volunteers join. Where possible, include at least one person with each difficulty: memory, hands, eyesight, privacy worries, new to apps.</li>
   <li><strong>Who:</strong> aged 60 or over; uses a smartphone, even rarely; can read the screen with their usual glasses.</li>
   <li><strong>Not included:</strong> anyone who has already seen this app.</li>
   <li><strong>How we find them:</strong> each team member asks about three older relatives or neighbours.</li>
@@ -190,9 +190,9 @@
 
 <h2>6. What We Need</h2>
 <ul>
-  <li>One Android phone with the app added to the home screen from <em>ride-khi.vercel.app</em>; auto-lock off; volume on (for read-aloud); internet available for voice search.</li>
-  <li>A quiet place, a printed consent form and this plan's task table.</li>
-  <li>Two team members: a <strong>moderator</strong> and a <strong>note-taker</strong> (one person can do both).</li>
+  <li>One Android phone, the helper's own, used for every participant. The app is opened at <em>ride-khi.vercel.app/?researcher=1</em>. Auto-lock off, volume on (for read-aloud), internet on (for voice search). If a visit is not possible, the session runs over a WhatsApp video call on the participant's own phone.</li>
+  <li>A quiet place, and paper to write down the three answers.</li>
+  <li>One <strong>helper</strong> per session, who sets up the app, reads the instructions and writes down the three answers. The step-by-step helper guide is <em>docs/helper-guide.md</em>.</li>
 </ul>
 
 <h2>7. Tasks</h2>
@@ -218,7 +218,7 @@
 </div>
 <p class="figcap">Figure 1. One session takes about 50 minutes (a short break between versions is allowed).</p>
 <ol>
-  <li><strong>Consent (3 min).</strong> Explain that we are testing the app, not them, and that they can stop at any time. They sign the form.</li>
+  <li><strong>Consent (3 min).</strong> Explain that we are testing the app, not them, and that they can stop at any time. Continue only if they agree (verbal consent, noted by the helper).</li>
   <li><strong>Details and screener (4 min).</strong> Enter their code (P01…) and details in the researcher panel. They answer the five screener questions on the phone and choose English or Urdu.</li>
   <li><strong>Version 1 (about 18 min).</strong>
     <ul>
@@ -237,7 +237,7 @@
       <li>What would you change to make it easier?</li>
     </ol>
   </li>
-  <li><strong>Save the data</strong> from the researcher panel after every participant.</li>
+  <li><strong>Send the data.</strong> In the researcher panel, press Data → <em>All (JSON)</em>. The helper sends that file and the three answers to Ramis on WhatsApp after every participant.</li>
 </ol>
 <div class="note">
   <p><strong>Rules for the moderator.</strong></p>
@@ -270,19 +270,21 @@
 <h2>10. How We Will Analyse the Results</h2>
 <ol>
   <li><strong>Averages (RQ1).</strong> For each version, calculate the percentage of tasks completed and the average time, hesitation, mistakes, TLX, SEQ and SUS. Show them in one table and a bar chart.</li>
-  <li><strong>One paired test (RQ1).</strong> The same people used both versions, so compare each person's A and B results with the <strong>Wilcoxon signed-rank test</strong> (one line in Python's SciPy or an online calculator). Significant if p &lt; 0.05.</li>
+  <li><strong>One paired test (RQ1).</strong> The same people used both versions, so compare each person's A and B results with the <strong>Wilcoxon signed-rank test</strong>. Significant if p &lt; 0.05.</li>
   <li><strong>By category (RQ2).</strong> For each category, show the average difference between B and A (for example, TLX in A minus TLX in B) in a small table. With few people per category this is descriptive only, with no statistical test.</li>
   <li><strong>Adaptations (RQ3).</strong> Calculate the percentage of adaptations kept vs. undone or declined, list which ones were refused most, and summarise the comments about the app changing by itself.</li>
   <li><strong>SUS benchmark.</strong> Compare each version's average SUS score with 68, the usual "average usability" score.</li>
 </ol>
 <div class="note"><p><strong>Note.</strong> Version B needs fewer screens by design, so some of its speed advantage is expected. Hesitation time and TLX show whether it was also easier to think through, not only shorter.</p></div>
 
+<p><strong>How.</strong> All the files are put in one folder and our report script (<em>npm run report</em>) produces every table, chart and test above automatically. With fewer than eight participants, the results are reported as a pilot study.</p>
+
 <h2>11. Trial Run</h2>
 <p>We run the whole session once with one older person to check timing (about 50 minutes), wording in both languages, and that the data downloads correctly. The trial data is then deleted with "Clear all data".</p>
 
 <h2>12. Ethics</h2>
 <ul>
-  <li>Voluntary participation, signed consent, and the right to stop at any time.</li>
+  <li>Voluntary participation, verbal consent (noted by the helper), and the right to stop at any time.</li>
   <li>The app stores only a code (P01) and basic details, never names or phone numbers. All rides and places are fictional and no real location is used.</li>
   <li>Voice search sends speech to the phone's speech service only while the participant presses "Speak". It is optional.</li>
   <li>Results are used only for this course project and kept in the team's private storage.</li>
@@ -294,7 +296,9 @@
   <thead><tr><th style="width:38%">Problem</th><th>What we do</th></tr></thead>
   <tbody>
     <tr><td>People get better the second time</td><td>Half start with each version; different places in the second version</td></tr>
+    <tr><td>Small sample (6 people)</td><td>Reported as a pilot study; results are early indications, not proof</td></tr>
     <tr><td>Few people in each category</td><td>Category results are reported as descriptive observations only</td></tr>
+    <tr><td>A data file is lost</td><td>The helper sends the file after every participant, and nobody presses "Clear all data" until the files are received</td></tr>
     <tr><td>Language</td><td>The full app, tasks and questionnaires are in Urdu if the participant prefers. The Urdu SUS and TLX are our own translations, which we note as a limitation.</td></tr>
     <tr><td>Fatigue (about 50 minutes)</td><td>A short break between versions; they can stop at any time</td></tr>
     <tr><td>No internet for voice search</td><td>The app explains this and the participant types or picks from the list instead</td></tr>
@@ -306,9 +310,9 @@
   <caption>Table 10. Plan</caption>
   <thead><tr><th style="width:18%">When</th><th>What</th></tr></thead>
   <tbody>
-    <tr><td>Week 1</td><td>Trial run; print consent forms; contact participants</td></tr>
-    <tr><td>Weeks 2–3</td><td>Run the sessions (at least 8, about 50 minutes each); download data after each</td></tr>
-    <tr><td>Week 4</td><td>Averages, tests, the category table, adaptation counts, comments</td></tr>
+    <tr><td>Week 1</td><td>Trial run; contact the six participants and agree times</td></tr>
+    <tr><td>Weeks 2–3</td><td>Run the 6 sessions (about 50 minutes each); send the data file after each</td></tr>
+    <tr><td>Week 4</td><td>Run the report script; review the tables, charts and comments</td></tr>
     <tr><td>Week 5</td><td>Final report and presentation</td></tr>
   </tbody>
 </table>
@@ -358,10 +362,10 @@
 <table>
   <thead><tr><th style="width:24%">When</th><th>Check</th></tr></thead>
   <tbody>
-    <tr><td>Before the first session</td><td>App on the home screen; trial data cleared; auto-lock off; volume on; consent forms printed</td></tr>
+    <tr><td>Before the first session</td><td>App open on the helper's phone; trial data cleared; auto-lock off; volume on; internet on</td></tr>
     <tr><td>Before each session</td><td>Look up the participant's group in Table 6</td></tr>
     <tr><td>During the session</td><td>Screener done; correct version and task set; instructions read aloud; no help; 5-minute limit; SUS and TLX after each version</td></tr>
-    <tr><td>After each session</td><td>Download all files (events, task summary, SUS, TLX); save the notes</td></tr>
+    <tr><td>After each session</td><td>Data → All (JSON); send the file and the three answers to Ramis on WhatsApp; do not press "Clear all data"</td></tr>
   </tbody>
 </table>
 
